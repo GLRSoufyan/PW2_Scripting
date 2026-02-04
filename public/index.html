@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Spacecraft Interface</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="background"></div>
+
+<div class="container">
+    <h1>Interface Ruimtevaartuig</h1>
+
+    <div class="status-box" id="statusDisplay">
+        <h3>Huidige Status</h3>
+        <p>Laden...</p>
+    </div>
+
+    <form action="/action" method="POST">
+        <h3>Besturing</h3>
+        
+        <label for="actionType">Kies Actie:</label>
+        <select name="actionType" id="actionType">
+            <option value="move_forward">Beweeg Vooruit (-5% energie)</option>
+            <option value="turn_left">Draai naar Links (-2% energie)</option>
+            <option value="sleep">Slaapstand (+10% energie)</option>
+        </select>
+
+        <p>Sensoren inschakelen:</p>
+        <div class="sensor-group">
+            <label>
+                <input type="checkbox" name="sensors" value="Temperatuur"> Temperatuur
+            </label>
+            <label>
+                <input type="checkbox" name="sensors" value="Camera"> Camera
+            </label>
+            <label>
+                <input type="checkbox" name="sensors" value="Lidar"> Scanner
+            </label>
+        </div>
+
+        <button type="submit">Voer Actie Uit</button>
+    </form>
+</div>
+
+<script>
+    fetch('/status')
+        .then(response => response.json())
+        .then(data => {
+            const display = document.getElementById('statusDisplay');
+            display.innerHTML = `
+                <p><strong>Batterij:</strong> ${data.batteryLevel}%</p>
+                <p><strong>Actieve Sensoren:</strong> ${data.activeSensors.join(', ') || 'Geen'}</p>
+                <p><strong>Grondstoffen:</strong> ${data.resources.join(', ')}</p>
+                <p><strong>Laatste Actie:</strong> ${data.lastAction}</p>
+            `;
+        })
+        .catch(err => console.error('Fout bij ophalen status:', err));
+</script>
+
+</body>
+</html>
